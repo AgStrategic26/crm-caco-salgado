@@ -79,7 +79,6 @@ function muda(ids,patch,msg){suja(ids);const ant=ids.map(i=>[i,S.st[i]&&{...S.st
 const nota=(i,x)=>[{t:Date.now(),x},...(S.st[i]?.n||[])].slice(0,60);
 /* salvar online */
 const KY='crm-caco-sync';let Y={desde:0,d:null,g:1},tok='',sinc='',indo=0,ty,falhas=0;
-try{Y={...Y,...JSON.parse(localStorage.getItem(KY)||'{}')}}catch(e){}
 const gY=()=>{try{localStorage.setItem(KY,JSON.stringify(Y))}catch(e){}};
 function suja(ids){if(!API)return;if(ids){const s=new Set(Y.d||[]);ids.forEach(i=>s.add(i));Y.d=[...s]}else Y.g=1;gY();aviso('Salvando…');clearTimeout(ty);ty=setTimeout(envia,1200)}
 function aviso(t){sinc=t;document.querySelectorAll('.sy').forEach(e=>{e.textContent=t;e.classList.toggle('off',/Sem conexão/.test(t))})}
@@ -181,7 +180,9 @@ if(e.target.id==='nf'){const f=$('n-f').value.trim();if(!fone(f).ok)return toast
 if(e.target.id==='gform'){const v=$('gkey').value.trim();entra(v.includes('#')?v.split('#').pop():v)}});
 $('dlg').addEventListener('close',()=>{open=null;document.body.append($('toast'))});$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 let arr;document.addEventListener('dragstart',e=>{arr=e.target.closest?.('.card')?.dataset.g;if(arr)e.dataTransfer.setData('text/plain',arr)});document.addEventListener('dragover',e=>{const c=e.target.closest?.('.col');document.querySelectorAll('.over').forEach(x=>x!==c&&x.classList.remove('over'));if(c&&arr){e.preventDefault();c.classList.add('over')}});document.addEventListener('drop',e=>{const c=e.target.closest?.('.col');if(c&&arr){e.preventDefault();trocaE(arr,c.dataset.c);arr=null}});document.addEventListener('dragend',()=>{arr=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
-addEventListener('storage',e=>{if(e.key===KS&&e.newValue){ler();indexa();draw()}});
+const maior=(a,b)=>(b?.m||0)>(a?.m||0);
+function junta(v){for(const[k,x]of Object.entries(v.st))if(maior(S.st[k],x))S.st[k]=x;const M={};for(const x of[...S.eq,...S.eqx,...v.eq,...v.eqx])if(!M[x.id]||maior(M[x.id],x))M[x.id]=x;S.eq=Object.values(M).filter(x=>!x.del);S.eqx=Object.values(M).filter(x=>x.del);for(const x of v.novos)if(!S.novos.some(y=>y.id===x.id))S.novos.unshift(x);if((v.blm||0)>(S.blm||0)){S.bl=v.bl;S.blm=v.blm}}
+let ts;addEventListener('storage',e=>{if(e.key!==KS||!e.newValue)return;const v=S;S={...S};ler();S.st={...S.st};junta(v);indexa();if(!/^(SELECT|INPUT|TEXTAREA)$/.test(document.activeElement?.tagName))draw();clearTimeout(ts);ts=setTimeout(()=>{if(JSON.stringify(S)!==localStorage.getItem(KS))grava();if(API){Y.desde=0;Y.d=null;Y.g=1;envia()}},1500)});
 function pronto(){indexa();if(API)setTimeout(envia,100);$('gate').hidden=true;$('app').hidden=false;try{history.replaceState({N},'')}catch(_){}draw()}
 /*ENTRA*/
 async function entra(k){try{if(!/^[\w-]{43}$/.test(k))throw'chave';$('gmsg').textContent='Abrindo seus contatos…';const r=await fetch('dados.bin',{cache:'no-cache'});if(!r.ok)throw'rede';const b=new Uint8Array(await r.arrayBuffer()),raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));let p;try{const ck=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},ck,b.slice(12))}catch(_){throw'chave'}
